@@ -28,7 +28,7 @@
         <div id="lobby-screen" class="space-y-4">
             <div class="py-2">
                 <h1 class="text-2xl font-black text-amber-400">Witaj, Łowco!</h1>
-                <p class="text-xs text-slate-400 mt-1">Przed Tobą 8 schowków rozrzuconych po domu. Zeskanuj kod QR na pudełku, aby rozpocząć licytację!</p>
+                <p class="text-xs text-slate-400 mt-1">Przed Tobą niezapomniana 27-ma aukcja! Poproś asystenta o przygotowanie lotów. Jak będzie gotowe, zeskanuj kod QR, aby rozpocząć licytację!</p>
             </div>
 
             <div class="bg-slate-800/80 rounded-lg p-3 border border-slate-700 text-left space-y-2">
@@ -39,7 +39,7 @@
             </div>
 
             <div class="bg-black/40 p-3 rounded-lg border border-slate-800 text-xs text-slate-400 space-y-1">
-                <p>Cel gry: Zdobyć wszystkie 6 skarbów i nie zbankrutować na 2 wtopach!</p>
+                <p>Cel gry: Zdobyć wszystkie skarby!</p>
             </div>
         </div>
 
@@ -75,7 +75,7 @@
             <p class="text-sm text-slate-300">Wygrałaś tę aukcję za <span id="final-price" class="font-bold text-white font-mono">X</span>$.</p>
             
             <div class="bg-amber-500/10 border-2 border-dashed border-amber-500 p-4 rounded-lg text-amber-400 font-bold text-sm">
-                🎁 KROK 1: <br>Znajdź fizyczne pudełko z tym numerem i je otwórz!
+                🎁 KROK 1: <br>Poproś asystenta o podanie fizycznego pudełka z tym numerem i je otwórz! Po otwarciu zapraszamy na wycenę eksperta.
             </div>
 
             <button onclick="showAppraisal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-lg uppercase tracking-wider transition">
@@ -118,72 +118,72 @@
         // Baza 8 schowków (6 skarbów i 2 wtopy)
         const database = {
             "1": {
-                title: "LOT #101: Tajemniczy Karton z Włoch",
-                preview: "Przez szczelinę widać luksusowe ciemne opakowanie z logo 'I...'. Pachnie ładnie i drogo.",
-                expert: "Antonio Sypialni (Wybitny krytyk włoskich tekstyliów)",
-                desc: "Góra od piżamy z jedwabiu/modalu marki Intimissimi. Materiał tak delikatny, że prawdopodobnie tkany przez elfy w Lombardii. Idealna aerodynamika do leżenia z telefonem w łóżku.",
-                realValue: 300,
+                title: "LOT #101: Tajemnicze coś z Włoch",
+                preview: "Przez szczelinę widać luksusowe coś. Pachnie może nie szczególnie ładnie, ale za to drogo.",
+                expert: "Tygrysso Leżanito",
+                desc: "Produkt marki Intimissimi. Materiał delikatny, jedwabny, oksamitny. Ma właściwości aerodynamiczne do leżenia z telefonem w łóżku.",
+                realValue: 269,
                 isFake: false
             },
             "2": {
-                title: "LOT #102: Karton sypialniany (Część II)",
-                preview: "Płaskie pudełko, lekko szeleści przy potrząsaniu. Wygląda na idealne dopełnienie poprzedniego znaleziska.",
-                expert: "Antonio Sypialni (Zasypiający po espresso)",
-                desc: "Dół od kompletu Intimissimi. Zwiększa komfort snu o 42%. Pasuje idealnie do zestawu z LOT #101. Wyglądasz w tym jak milion dolarów.",
-                realValue: 300,
+                title: "LOT #102: Odzież BHP",
+                preview: "Pudełko lekko szeleści przy potrząsaniu. Podczas pakowania były użyte wszystkie środki ostrożności",
+                expert: "Tygrysso Leżanito",
+                desc: "Produkt włoski. Zwiększa komfort snu o 42%, oglądania YT o 69%, ugniatania o 10%. Posiada właściowści przeciw gniciowe.",
+                realValue: 296,
                 isFake: false
             },
             "3": {
-                title: "LOT #103: Pudełko Apple-Style",
-                preview: "Kartonik o wymiarach idealnie dopasowanych pod smartfon. Widać białe minimalistyczne opakowanie z jabłkiem.",
-                expert: "Steve Bezprzewodowy (Były inżynier z Cupertino)",
-                desc: "Powerbank MagSafe! Przenośne źródło nieskończonej energii. Przyczepia się do pleców iPhone'a mocniej niż kot firanki. Koniec z komunikatem 'Bateria 1%' podczas maratonu na YT.",
-                realValue: 400,
+                title: "LOT #103: Jabłkowa perełka",
+                preview: "Kartonik o małych wymiarach. Widać pisane litery. Nadpis zaczena się na literę G.",
+                expert: "Steve Tygrobs",
+                desc: "Powerbank! (jak by ich było za mało XD) Przenośne źródło nieskończonej energii. Przyczepia się do pleców iPhone'a mocniej niż kot do drapaka. Koniec z komunikatem Bateria 1%. Niech żyje telefon!",
+                realValue: 453,
                 isFake: false
             },
             "4": {
-                title: "LOT #104: Mała, płaska paczka",
-                preview: "Zapakowane w grubą folię bąbelkową. Bardzo lekkie, magnetyczne (przyciąga metalowe rzeczy wokół!).",
-                expert: "Doktor Magnetyzmu i Przyciągania Ziemskiego",
-                desc: "Ring magnetyczny / Etui MagSafe. Element kluczowy układanki. Zmusza każde etui do pełnej współpracy z powerbankiem. Gwarancja, że telefon nie spadnie na twarz.",
-                realValue: 150,
+                title: "LOT #104: KróL",
+                preview: "Nowy produkt. Bardzo lekkie pudełko, różowa tematyka. Uważać podczas otwarcia, może być gorące!",
+                expert: "Doktor Latino",
+                desc: "Popularny, nowoczesny ubiór młodych polskich dam. Producent nie gwarantuje jakości.",
+                realValue: 96,
                 isFake: false
             },
             "5": {
-                title: "LOT #105: Karton 'Smart-Home'",
-                preview: "Zielono-białe pudełko, w środku grzechocze małe plastikowe urządzenie naszpikowane czujnikami.",
-                expert: "Profesor Botaniki i Tłumacz Języka Florystycznego",
-                desc: "Inteligentny czujnik do roślin. Tłumaczy humory Twojej monstery i innych kwiatów bezpośrednio na ekran Twojego telefonu. Koniec z zastanawianiem się, czemu żółknie liść.",
-                realValue: 250,
+                title: "LOT #105: Karton z elektroniką do domu",
+                preview: "Pudełko nie wiadomego koloru, w środku grzechocze małe plastikowe urządzenie. Możliwy drobny wzrost radiacji.",
+                expert: "Tygrynito Florestini",
+                desc: "Inteligentny czujnik do roślin. Tłumaczy humory Twojej monstery i innych kwiatów bezpośrednio na ekran Twojego telefonu. Koniec z zastanawianiem się, czemu żółknie liść. Dobry do wsparcia w odratowaniu kwoatów znajomych.",
+                realValue: 245,
                 isFake: false
             },
             "6": {
-                title: "LOT #106: Koperta z pieczęcią",
-                preview: "Elegancka koperta z napisem 'POUFNIE'. Słychać jakby ciche mruczenie z wnętrza (albo to Twoja wyobraźnia).",
-                expert: "Prezes Związku Kotów Głodnych i Niezadowolonych",
-                desc: "Oficjalny certyfikat wsparcia dla kotów! Jesteś oficjalną superbohaterką kocich brzuszków. Twoja charytatywna pomoc została uwieczniona. Koty dziękują głośnym mruczeniem.",
-                realValue: 500,
+                title: "LOT #106: Pudełko z zagranicy",
+                preview: "Zawartośc podejrzana. Występuje duża liczba kolorów. Wielopak. Przy otwarciu unikać otwartych promieni słonecznych",
+                expert: "Prezes Związku Digerów i Tygrysaninów",
+                desc: "Oficjalny mercz od związku Digerów. Jesteś oficjalną superbohaterką podziemnych wypraw. Ręczna robota płaskogębego.",
+                realValue: 499,
                 isFake: false
             },
             "7": {
-                title: "LOT #107: Ciężka, zakurzona skrzynia (WTOPA)",
-                preview: "Pudło oklejone starą taśmą budowlaną. Dość ciężkie, w środku coś twardego uderza o ścianki.",
+                title: "LOT #107: Italian Fragile",
+                preview: "Uwaga! Delikatna zawartość! Związane z piłką nożną oraz plażowaniem",
                 expert: "Janusz Recyklingu i Odpadów Komunalnych",
-                desc: "Sroga wtopa! W środku znajduje się jeden, surowy, lekko ziemisty ziemniak (albo pusta rolka po papierze). Brak wartości kolekcjonerskiej. Przynajmniej frytki możesz zrobić.",
-                realValue: 1,
+                desc: "Sroga wtopa! W środku znajduje się komplenty śmieć! SCAM! Brak wartości kolekcjonerskiej.",
+                realValue: 463,
                 isFake: true
             },
             "8": {
-                title: "LOT #108: Puszka Pandory (WTOPA)",
-                preview: "Metalowa puszka po ciastkach babuni. Szeleści metalicznie przy najmniejszym ruchu. Może to stare monety?",
-                expert: "Wiesław, Legendarny Handlarz ze Stadionu Dziesięciolecia",
-                desc: "Złom i rozczarowanie. Stary, poplątany kabel USB-mini (z epoki kamienia łupanego) oraz garść kurzu magazynowego. Strata pieniędzy i czasu.",
-                realValue: 2,
+                title: "LOT #108: Puszka Pandory ",
+                preview: "Drobne elelemty. Szeleści metalicznie przy najmniejszym ruchu. Pochodzi z carskich czasów",
+                expert: "Tygrysław, Legendarny Handlarz ze Stadionu Narodowego",
+                desc: "Złom i rozczarowanie. Stary, poplątany kabel USB-mini (z epoki kamienia łupanego a nie żadne carskie srebro). Strata pieniędzy i czasu.",
+                realValue: 612,
                 isFake: true
             }
         };
 
-        const bots = ["Chciwy Henryk", "Botaniczna Bożena", "Kociara Grażyna", "Szybki Bill", "Licytator Tomek"];
+        const bots = ["Chciwy Tygril", "Tygrysnista", "Tygrullo", "Tygrostan", "Tygromanter"];
 
         // Ładowanie stanu z LocalStorage
         let wallet = parseInt(localStorage.getItem('sh_wallet'));
@@ -343,7 +343,7 @@
             if (isAuctionOver) return;
             
             localStorage.setItem(`sh_passed_${currentLotId}`, 'true');
-            alert("Spasowałaś! Ten schowek kupił Chciwy Henryk. Skanuj następne pudełko!");
+            alert("Spasowałaś! Ten schowek kupił Chciwy Tygril. Skanuj następne pudełko!");
             goToLobby();
         }
 
