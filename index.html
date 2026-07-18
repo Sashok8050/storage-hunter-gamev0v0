@@ -2,228 +2,383 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Storage Hunter - Gra Urodzinowa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Storage Home Hunter - Gra Urodzinowa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background-color: #0b0f19;
+            background-color: #090d16;
             color: #f1f5f9;
             font-family: 'Courier New', Courier, monospace;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes shake {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05) rotate(1deg); }
+        }
+        .bid-active {
+            animation: shake 0.15s ease-in-out;
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen p-4">
+<body class="flex flex-col items-center justify-center min-h-screen p-3 md:p-6 select-none">
 
-    <!-- Główny Kontener -->
-    <div class="max-w-md w-full bg-slate-900 border-4 border-amber-500 rounded-xl p-5 shadow-2xl text-center space-y-4">
+    <!-- Główny Kontener Gry -->
+    <div class="max-w-md w-full bg-slate-950 border-4 border-amber-500 rounded-2xl p-4 md:p-5 shadow-[0_0_30px_rgba(245,158,11,0.15)] text-center space-y-4 relative overflow-hidden">
         
-        <!-- Nagłówek i Stan Konta -->
-        <div class="flex justify-between items-center bg-amber-500 text-black py-2 px-3 rounded font-bold text-xs uppercase tracking-wider">
-            <span class="cursor-pointer" onclick="goToLobby()">★ STORAGE HUNTER LOBBY ★</span>
-            <span class="bg-black text-amber-500 px-2 py-0.5 rounded font-mono" id="wallet-display">PORTFEL: 2500$</span>
+        <!-- Pasek Statusu, Kredyt i Portfel -->
+        <div class="flex justify-between items-center bg-gradient-to-r from-amber-500 to-yellow-600 text-black py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider shadow-lg">
+            <span class="cursor-pointer flex items-center gap-1 font-bold text-[10px]" onclick="goToLobby()">
+                🏠 LOBBY
+            </span>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleCreditModal(true)" class="bg-red-600 hover:bg-red-500 text-white font-black px-2 py-1 rounded-lg border border-red-700 text-[10px] tracking-tight animate-pulse active:scale-95 transition-all">
+                    🏦 WEŹ KREDYT
+                </button>
+                <span class="bg-black text-amber-400 px-2.5 py-1 rounded-lg font-mono text-xs border border-amber-500/30" id="wallet-display">2500$</span>
+            </div>
         </div>
 
         <!-- ================= EKRAN LOBBY (Główny Panel) ================= -->
-        <div id="lobby-screen" class="space-y-4">
-            <div class="py-2">
-                <h1 class="text-2xl font-black text-amber-400">Witaj, Łowco!</h1>
-                <p class="text-xs text-slate-400 mt-1">Przed Tobą niezapomniana 27-ma aukcja! Poproś asystenta o przygotowanie lotów. Jak będzie gotowe, zeskanuj kod QR, aby rozpocząć licytację!</p>
+        <div id="lobby-screen" class="space-y-4 py-2">
+            <div class="space-y-1">
+                <h1 class="text-3xl font-extrabold text-amber-400 tracking-tight uppercase">Storage Home Hunter</h1>
+                <p class="text-xs text-slate-400">Zeskanuj kod QR na fizycznym pudle, aby wejść do licytacji!</p>
             </div>
 
-            <div class="bg-slate-800/80 rounded-lg p-3 border border-slate-700 text-left space-y-2">
-                <h3 class="text-xs font-bold text-amber-500 uppercase tracking-wider">Twoja kolekcja i historia aukcji:</h3>
-                <div id="lobby-items-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 text-left space-y-3">
+                <h3 class="text-xs font-bold text-amber-500 uppercase tracking-widest border-b border-slate-800 pb-1.5">Twoje Schowki:</h3>
+                <div id="lobby-items-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                     <!-- Generowane dynamicznie przez JS -->
                 </div>
             </div>
 
-            <div class="bg-black/40 p-3 rounded-lg border border-slate-800 text-xs text-slate-400 space-y-1">
-                <p>Cel gry: Zdobyć wszystkie skarby!</p>
+            <!-- Licznik zaciągniętych kredytów dla zabawy -->
+            <div id="credit-stats-bar" class="bg-red-950/20 p-2.5 rounded-xl border border-red-900/30 text-[10px] text-red-400/90 text-left hidden">
+                ⚠️ **Urodzinowy Rejestr Długów:** Zobowiązałaś się już do oddania uścisków/buziaka u swojego asystenta! Zrealizuj natychmiast! 😉
             </div>
         </div>
 
-        <!-- ================= EKRAN LICYTACJI (Aktywny) ================= -->
+        <!-- ================= EKRAN PRZYGOTOWANIA / LICYTACJI ================= -->
         <div id="bidding-screen" class="hidden space-y-4">
-            <h1 id="lot-title" class="text-xl font-black text-amber-400">LOT #???</h1>
+            <div class="flex justify-between items-center">
+                <h1 id="lot-title" class="text-lg font-black text-amber-400 uppercase tracking-wide">LOT #???</h1>
+                <span id="auction-timer-badge" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Oczekiwanie</span>
+            </div>
             
-            <div class="bg-slate-800 p-3 rounded border border-slate-700 text-left text-sm space-y-1">
-                <span class="text-2xs text-amber-500 font-bold uppercase">Szybki rzut oka do wnętrza:</span>
-                <p id="lot-preview" class="italic text-slate-300">"Widać jakieś pudła..."</p>
+            <!-- Podgląd schowka (Zawsze widoczny przed i w trakcie) -->
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-left text-xs space-y-1">
+                <span class="text-[9px] text-amber-500 font-bold uppercase tracking-wider">Szczelina w pudełku:</span>
+                <p id="lot-preview" class="italic text-slate-300">...</p>
             </div>
 
-            <div class="bg-black/40 p-4 rounded-lg border border-slate-800 space-y-3">
-                <div class="text-xs text-slate-400">AKTUALNA STAWKA</div>
-                <div class="text-4xl font-black text-green-400 font-mono" id="current-price">100 $</div>
-                <div class="text-xs text-slate-400" id="current-competitor">Czekam na ruch...</div>
-                <div class="text-2xs text-slate-500 italic h-4" id="bid-history">Rozpocznij licytację!</div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="placeBid()" id="bid-btn" class="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-4 rounded-lg uppercase tracking-wider text-sm transition duration-150">
-                    Podbij +50$
+            <!-- EKRAN PRZED STARTEM (Możliwość przeczytania opisu) -->
+            <div id="bidding-intro-zone" class="space-y-4 py-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800/60">
+                <p class="text-xs text-slate-400 leading-relaxed">Przeczytaj opis schowka powyżej. Kiedy będziesz gotowa zmierzyć się z botami i wygrać ten prezent – kliknij poniższy przycisk!</p>
+                <button onclick="startBidding()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-black font-black py-4 rounded-xl uppercase tracking-widest text-sm shadow-lg shadow-amber-500/10 active:scale-95 transition-all">
+                    🚀 ROZPOCZNIJ LICYTACJĘ!
                 </button>
-                <button onclick="passBid()" id="pass-btn" class="bg-red-700 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg uppercase tracking-wider text-sm transition duration-150">
-                    Pasuję
+            </div>
+
+            <!-- WŁAŚCIWA LICYTACJA (Ukryta przed kliknięciem Start) -->
+            <div id="bidding-active-zone" class="hidden space-y-4">
+                <!-- Tablica Wyników / Główny Monitor Aukcji -->
+                <div id="auction-board" class="bg-slate-950 p-4 rounded-xl border-2 border-slate-800 space-y-2 transition-all">
+                    <div class="text-[10px] text-slate-500 uppercase tracking-widest">AKTUALNA OFERTA</div>
+                    <div class="text-5xl font-black text-green-400 font-mono tracking-tight" id="current-price">100 $</div>
+                    <div class="text-xs font-bold text-slate-300 transition-all py-1 px-3 rounded-full bg-slate-900/50 inline-block" id="current-competitor">Czekam na start...</div>
+                    
+                    <!-- Młoteczek licytatora (ODLICZANIE) -->
+                    <div id="hammer-countdown" class="text-lg font-black text-amber-500 h-8 flex items-center justify-center uppercase tracking-widest mt-2">
+                        <!-- Dynamiczne: Po raz pierwszy... po raz drugi... -->
+                    </div>
+                </div>
+
+                <!-- Podgląd bitwy (Logi na żywo) -->
+                <div class="bg-black/60 p-2.5 rounded-lg border border-slate-900 text-left h-20 overflow-y-auto text-[10px] font-mono text-slate-400 space-y-1" id="auction-log">
+                    <!-- Logi walki botów -->
+                </div>
+
+                <!-- Sterowanie -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="placeBid()" id="bid-btn" class="bg-green-600 hover:bg-green-500 text-white font-black py-4 rounded-xl uppercase tracking-wider text-xs shadow-lg shadow-green-900/20 active:scale-95 transition-all">
+                        PODBIJ +50$
+                    </button>
+                    <button onclick="passBid()" id="pass-btn" class="bg-red-700 hover:bg-red-600 text-white font-bold py-4 rounded-xl uppercase tracking-wider text-xs active:scale-95 transition-all">
+                        PASUJĘ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= EKRAN PRZEGRANEJ / SPASOWANIA (Z szansą na rewanż!) ================= -->
+        <div id="lost-screen" class="hidden space-y-4 py-4">
+            <div class="text-red-500 font-black text-4xl tracking-tighter">PRZEGRANA... 💔</div>
+            <p class="text-sm text-slate-300">Niestety, <span id="lost-winner-name" class="font-bold text-white">ktoś</span> zgarnął to pudło za <span id="lost-final-price" class="font-bold text-white font-mono">X</span>$.</p>
+            
+            <div class="bg-red-500/10 border border-red-500/20 p-4 rounded-xl text-xs text-slate-300 italic leading-relaxed">
+                "Spokojnie! To Twoje urodziny, a ja zarządzam tym magazynem. Przepędziłem konkurencję na zaplecze i wyprosiłem dla Ciebie kolejną rundę! Spróbuj jeszcze raz!" 👨‍✈️
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="retryAuction()" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-black py-4 rounded-xl uppercase tracking-wider text-xs active:scale-95 transition-all">
+                    🔄 LICYTUJ PONOWNIE (Nowa Runda)
+                </button>
+                <button onclick="goToLobby()" class="w-full bg-slate-900 hover:bg-slate-800 text-slate-400 font-bold py-3 rounded-xl uppercase tracking-wider text-[10px] transition-all">
+                    🏠 Wróć do Lobby i spróbuj później
                 </button>
             </div>
         </div>
 
-        <!-- ================= EKRAN WYGRANEJ / OTWIERANIA ================= -->
-        <div id="won-screen" class="hidden space-y-4">
-            <div class="text-green-500 font-black text-3xl animate-bounce">SPRZEDANE!</div>
-            <p class="text-sm text-slate-300">Wygrałaś tę aukcję za <span id="final-price" class="font-bold text-white font-mono">X</span>$.</p>
+        <!-- ================= EKRAN WYGRANEJ ================= -->
+        <div id="won-screen" class="hidden space-y-4 py-4 animate-bounce">
+            <div class="text-green-400 font-black text-4xl tracking-tighter">SPRZEDANE! 🔨</div>
+            <p class="text-sm text-slate-300">Wygrałaś tę batalię za <span id="final-price" class="font-bold text-white font-mono text-lg">X</span>$.</p>
             
-            <div class="bg-amber-500/10 border-2 border-dashed border-amber-500 p-4 rounded-lg text-amber-400 font-bold text-sm">
-                🎁 KROK 1: <br>Poproś asystenta o podanie fizycznego pudełka z tym numerem i je otwórz! Po otwarciu zapraszamy na wycenę eksperta.
+            <div class="bg-amber-500/10 border-2 border-dashed border-amber-500/50 p-4 rounded-xl text-amber-400 font-bold text-sm">
+                🎁 ZNAJDŹ KARTON O TYM NUMERZE I GO OTWÓRZ!
             </div>
 
-            <button onclick="showAppraisal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-lg uppercase tracking-wider transition">
-                🔎 KROK 2: Wycena Eksperta
+            <button onclick="showAppraisal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-xl uppercase tracking-wider shadow-lg shadow-blue-900/30 transition-all">
+                🔎 WYCEŃ U EKSPERTA
             </button>
         </div>
 
-        <!-- ================= EKRAN WYCENY (Podsumowanie) ================= -->
+        <!-- ================= EKRAN PODSUMOWANIA (Wycena) ================= -->
         <div id="result-screen" class="hidden space-y-4">
-            <h2 class="text-xl font-bold text-amber-500" id="result-title">Wycena przedmiotu</h2>
+            <h2 class="text-xl font-black text-amber-500 uppercase tracking-wide" id="result-title">Wycena przedmiotu</h2>
             
-            <div class="bg-slate-800 p-4 rounded text-left text-sm space-y-2 border border-slate-700">
-                <p class="text-2xs text-slate-400 font-bold uppercase" id="result-expert">Ekspert:</p>
-                <p class="italic text-slate-200" id="result-desc">"Opis..."</p>
+            <div class="bg-slate-900 p-4 rounded-xl text-left text-xs space-y-2.5 border border-slate-800">
+                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider" id="result-expert">Ekspert:</p>
+                <p class="italic text-slate-200 text-sm leading-relaxed" id="result-desc">...</p>
             </div>
 
-            <div class="bg-black/50 p-3 rounded text-sm">
-                <p class="text-xs text-green-400 font-bold uppercase">Rzeczywista Wartość Rynkowa:</p>
-                <p class="font-bold text-white text-xl mt-1 font-mono" id="result-value">X $</p>
+            <div class="bg-black/50 p-3 rounded-xl border border-slate-900 text-xs">
+                <p class="text-slate-500 font-bold uppercase tracking-widest text-[9px]">Wycena Rynkowa:</p>
+                <p class="font-black text-white text-2xl mt-1 font-mono" id="result-value">0 $</p>
             </div>
 
-            <div class="p-3 rounded text-sm font-bold" id="profit-loss-box">
-                Zysk/Strata na czysto: <span id="profit-loss-value" class="font-mono">0$</span>
+            <div class="p-3.5 rounded-xl text-sm font-black uppercase tracking-wider" id="profit-loss-box">
+                Bilans: <span id="profit-loss-value" class="font-mono text-lg">0$</span>
             </div>
 
-            <button onclick="goToLobby()" class="w-full bg-amber-500 hover:bg-amber-400 text-black py-3 rounded-lg uppercase text-xs font-bold transition">
-                Powrót do Panelu Głównego ➡️
+            <button onclick="goToLobby()" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-black py-4 rounded-xl uppercase tracking-wider text-xs transition-all">
+                Wróć do Panelu Głównego ➡️
             </button>
         </div>
 
-        <!-- Reset gry (Dyskretny przycisk na dole) -->
-        <button onclick="resetGame()" class="text-[10px] text-slate-700 hover:text-slate-500 block mx-auto pt-4 transition">Resetuj całą grę (Nowe Urodziny)</button>
+        <!-- Stopka i Reset -->
+        <button onclick="resetGame()" class="text-[9px] text-slate-800 hover:text-slate-600 block mx-auto pt-2 tracking-widest uppercase transition-all">Resetuj całą rozgrywkę</button>
     </div>
 
-    <!-- Dźwięki -->
+    <!-- ================= MODAL KREDYTOWY (Bank u Ciebie) ================= -->
+    <div id="credit-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-950 border-4 border-amber-500 rounded-2xl p-5 max-w-sm w-full text-center space-y-4 shadow-[0_0_50px_rgba(239,68,68,0.2)]">
+            <div class="text-2xl font-black text-red-500">BANK MIŁOŚCI 🏦</div>
+            <p class="text-xs text-slate-300">Zabrakło funduszy na licytację? Twój chłopak chętnie udzieli kredytu! Wybierz stawkę i zatwierdź zobowiązanie:</p>
+            
+            <div class="space-y-2">
+                <!-- Kredyt 500$ -->
+                <button onclick="takeCredit(500, 'Mocne przytulenie się do chłopaka')" class="w-full bg-slate-900 border border-slate-800 hover:border-red-500 p-3 rounded-xl text-left text-xs flex justify-between items-center transition-all active:scale-95">
+                    <div>
+                        <p class="font-bold text-white">🤗 Kredyt Czomkowy Podstawowy</p>
+                        <p class="text-[10px] text-slate-400">Zastaw: 2x Buziak</p>
+                    </div>
+                    <span class="text-green-400 font-bold font-mono text-sm">+500$</span>
+                </button>
+                
+                <!-- Kredyt 1000$ -->
+                <button onclick="takeCredit(1000, 'Masaż pleców (min. 5 minut)')" class="w-full bg-slate-900 border border-slate-800 hover:border-red-500 p-3 rounded-xl text-left text-xs flex justify-between items-center transition-all active:scale-95">
+                    <div>
+                        <p class="font-bold text-white">💋 Kredyt Double Czomka</p>
+                        <p class="text-[10px] text-slate-400">Zastaw: 5x Buziak</p>
+                    </div>
+                    <span class="text-green-400 font-bold font-mono text-sm">+1000$</span>
+                </button>
+                
+                <!-- Kredyt 2000$ -->
+                <button onclick="takeCredit(2000, 'Zorganizowanie wspólnej kolacji marzeń')" class="w-full bg-slate-900 border border-slate-800 hover:border-red-500 p-3 rounded-xl text-left text-xs flex justify-between items-center transition-all active:scale-95">
+                    <div>
+                        <p class="font-bold text-white">👑 Kredyt Królewski</p>
+                        <p class="text-[10px] text-slate-400">Zastaw: Mocny uścisk i przytulenie</p>
+                    </div>
+                    <span class="text-green-400 font-bold font-mono text-sm">+2000$</span>
+                </button>
+            </div>
+
+            <button onclick="toggleCreditModal(false)" class="text-[10px] text-slate-500 hover:text-slate-400 uppercase tracking-wider block mx-auto pt-2">Zamknij Bank</button>
+        </div>
+    </div>
+
+    <!-- Audio -->
     <audio id="cash-sound" src="https://assets.mixkit.co/active_storage/sfx/2012/2012-84.wav" preload="auto"></audio>
     <audio id="lose-sound" src="https://assets.mixkit.co/active_storage/sfx/133/133-84.wav" preload="auto"></audio>
 
     <script>
-        // Baza 8 schowków (6 skarbów i 2 wtopy)
+        // Baza 8 schowków
         const database = {
             "1": {
-                title: "LOT #101: Tajemnicze coś z Włoch",
-                preview: "Przez szczelinę widać luksusowe coś. Pachnie może nie szczególnie ładnie, ale za to drogo.",
-                expert: "Tygrysso Leżanito",
-                desc: "Produkt marki Intimissimi. Materiał delikatny, jedwabny, oksamitny. Ma właściwości aerodynamiczne do leżenia z telefonem w łóżku.",
-                realValue: 269,
+                title: "LOT #101: Tajemniczy Karton z starogreckimi rysunkami",
+                preview: "Przez szczelinę nic nie widać. Pedełko jest mocno zapakowane! Na kartonie są znaki popularnych roślin i łuku... Co?",
+                expert: "Botanikus Tygrysus",
+                desc: "O rany! Inteligentny czujnik do roślin. Co za okaz! Może tłumaczyć humory Twojej monstery bezpośrednio na ekran telefonu!",
+                realValue: 690,
                 isFake: false
             },
             "2": {
-                title: "LOT #102: Odzież BHP",
-                preview: "Pudełko lekko szeleści przy potrząsaniu. Podczas pakowania były użyte wszystkie środki ostrożności",
-                expert: "Tygrysso Leżanito",
-                desc: "Produkt włoski. Zwiększa komfort snu o 42%, oglądania YT o 69%, ugniatania o 10%. Posiada właściowści przeciw gniciowe.",
-                realValue: 296,
+                title: "LOT #102: Braun, dobrze że nie Grzegorz",
+                preview: "Wilki nadpis Braun. Wskazuje na elektronikę do pielęgnacji. Suwak wszgłuż wskazuje o elemencie który będzie łatwy w korzystanu. Ciekawe...",
+                expert: "Steve Tygrysos",
+                desc: "Powerbank MagSafe! Przenośne źródło nieskończonej energii. Przyczepia się do pleców iPhone'a mocniej niż Tygryś do zasłon. Nie będzie teraz problemów z rozłądowanym telefonem. Pyk, cyk i się łąduje!",
+                realValue: 896,
                 isFake: false
             },
             "3": {
-                title: "LOT #103: Jabłkowa perełka",
-                preview: "Kartonik o małych wymiarach. Widać pisane litery. Nadpis zaczena się na literę G.",
-                expert: "Steve Tygrobs",
-                desc: "Powerbank! (jak by ich było za mało XD) Przenośne źródło nieskończonej energii. Przyczepia się do pleców iPhone'a mocniej niż kot do drapaka. Koniec z komunikatem Bateria 1%. Niech żyje telefon!",
-                realValue: 453,
+                title: "LOT #103: Keningston - akcesoria komputerowe",
+                preview: "Kartonik o wymiarach idealnie dopasowanych pod myszkę. Minimalistyczne opakowanie nie zdradza zawartości. Dziwnie się to otwiera",
+                expert: "Tygrigier Podziemny Zwyczajny",
+                desc: "Oto Rolls Royce wśród bafów. Wykonany z taktycznego materiału z domieszką wełby merynosów z podziemnych hodowli Susanina. Klasa Premium - Anty Kotofejny.",
+                realValue: 369,
                 isFake: false
             },
             "4": {
-                title: "LOT #104: KróL",
-                preview: "Nowy produkt. Bardzo lekkie pudełko, różowa tematyka. Uważać podczas otwarcia, może być gorące!",
-                expert: "Doktor Latino",
-                desc: "Popularny, nowoczesny ubiór młodych polskich dam. Producent nie gwarantuje jakości.",
-                realValue: 96,
-                isFake: false
+                title: "LOT #104: Długa paczka z otworem wentylacyjnym",
+                preview: "W środku powinno się znajdywać coś co potrzebuje powietra! Uważaj na zawartość! Nie rzucaj i nie obracaj za mocno",
+                expert: "Recyklingowy Tygrys",
+                desc: "Sroga wtopa! Nic tu nie ma! Możesz przekazać mi tą paczkę przez asystenta a on mi ją da na recykling! Porażka z dużej P!",
+                realValue: 150,
+                isFake: true
             },
             "5": {
-                title: "LOT #105: Karton z elektroniką do domu",
-                preview: "Pudełko nie wiadomego koloru, w środku grzechocze małe plastikowe urządzenie. Możliwy drobny wzrost radiacji.",
-                expert: "Tygrynito Florestini",
-                desc: "Inteligentny czujnik do roślin. Tłumaczy humory Twojej monstery i innych kwiatów bezpośrednio na ekran Twojego telefonu. Koniec z zastanawianiem się, czemu żółknie liść. Dobry do wsparcia w odratowaniu kwoatów znajomych.",
-                realValue: 245,
+                title: "LOT #105: Router TP-Link",
+                preview: "Jeśli tam znajduje się router jak na pudełku, to zawartość może nie być warta swoich pieniędzy...",
+                expert: "Zarząd SHH",
+                desc: "Zawartość ma charakter prywatny nie do wyceny. Klasa premium i obfita w miłość! Kochamy Cię 😘😘😘❤️ Zespół SHH: OB + TT",
+                realValue: 2500,
                 isFake: false
             },
             "6": {
-                title: "LOT #106: Pudełko z zagranicy",
-                preview: "Zawartośc podejrzana. Występuje duża liczba kolorów. Wielopak. Przy otwarciu unikać otwartych promieni słonecznych",
-                expert: "Prezes Związku Digerów i Tygrysaninów",
-                desc: "Oficjalny mercz od związku Digerów. Jesteś oficjalną superbohaterką podziemnych wypraw. Ręczna robota płaskogębego.",
-                realValue: 499,
+                title: "LOT #106: Koperta z znakiem dokumantów",
+                preview: "Elegancka koperta bez napisu. Słychać dziwne dźwięki z wnętrza i wyczuwalny duży poziom wilgotności.",
+                expert: "Prezes Związku Kotowatych Digerów",
+                desc: "W naszej siedzibie, bardzo szanujemy tego Pana. Jest wspaniałą osobą! Te stickery mają nawet zapach podziemki!",
+                realValue: 150,
                 isFake: false
             },
             "7": {
-                title: "LOT #107: Italian Fragile",
-                preview: "Uwaga! Delikatna zawartość! Związane z piłką nożną oraz plażowaniem",
-                expert: "Janusz Recyklingu i Odpadów Komunalnych",
-                desc: "Sroga wtopa! W środku znajduje się komplenty śmieć! SCAM! Brak wartości kolekcjonerskiej.",
-                realValue: 463,
+                title: "LOT #107: Karton",
+                preview: "Pudło oklejone mocno taśmą. Nie jest cięzkie, ale w środku coś twardego uderza o ścianki jesli mocno potrząsnąc.",
+                expert: "Recykling Odpadów komunalnych Tygryś Sp. z o.o.",
+                desc: "Jasny Panie! Czy to jest prezent na urodziny? Nasz zespół się tym zajmie! Na tym urządzeniu nawet Rust nie da się oglądać! Przekaż dla asystenta, a my zrobimy z niego nowego ChataGPT",
+                realValue: 69,
                 isFake: true
             },
             "8": {
-                title: "LOT #108: Puszka Pandory ",
-                preview: "Drobne elelemty. Szeleści metalicznie przy najmniejszym ruchu. Pochodzi z carskich czasów",
-                expert: "Tygrysław, Legendarny Handlarz ze Stadionu Narodowego",
-                desc: "Złom i rozczarowanie. Stary, poplątany kabel USB-mini (z epoki kamienia łupanego a nie żadne carskie srebro). Strata pieniędzy i czasu.",
-                realValue: 612,
+                title: "LOT #108: Niebywały okaz! Lenovo!",
+                preview: "Oryginalne pudełko po laptopie Lenovo! To jest strzał w dziesiątkę!",
+                expert: "Zasypiający Tygrys",
+                desc: "UUU! To jest nawet lepsze niż laptop! Intimissimi to włoska firma. Bardzo ceniona na rynku. A okaz z modalu który tutaj widzimy ma niesamitą wartość! Na pewno będzie dobry do oglądania YT.",
+                realValue: 3696,
+                isFake: false
+            },
+            "9": {
+                title: "LOT #109: Ciekawa paczka",
+                preview: "Widoczny napisy bezpieczeństwo i jakąś firmę na M. Pudełko ma za sobą lata świeżości!",
+                expert: "Tygrysowy złomiarz",
+                desc: "Wtopa! Puste! Nic nie ma! Oddaj to dla organizatorów i nich nie widzę więcej tego pudełka!",
+                realValue: 1,
                 isFake: true
+            },
+            "10": {
+                title: "LOT #110: Duracell",
+                preview: "Duracell jest firmą produkującą baterie i inteligentne systemy energetyczne. Albo coś mega ciekawego, albo wtopa.",
+                expert: "Tygrynini Sypialnini",
+                desc: "Co za traf! Produkt Intimissimi! Zwiększa komfort snu o 42%, oglądania YT o 69%. Posiada idealną aerodynamikę do leżenia z telefonem w łóżku!",
+                realValue: 3696,
+                isFake: false
             }
         };
 
-        const bots = ["Chciwy Tygril", "Tygrysnista", "Tygrullo", "Tygrostan", "Tygromanter"];
+        // Baza botów
+        const bots = [
+            { name: "Szybki Tigerini", speed: 400, riskFactor: 1.2, biasLot: null },
+            { name: "Chciwy Tygryś", speed: 900, riskFactor: 1.3, biasLot: null },
+            { name: "Firankowy Tygryson", speed: 1200, riskFactor: 1.8, biasLot: "5" },
+            { name: "Kibitocznyj Tygrys", speed: 1000, riskFactor: 1.9, biasLot: "6" },
+            { name: "Licytator Tygrybson", speed: 1500, riskFactor: 1.0, biasLot: null }
+        ];
 
-        // Ładowanie stanu z LocalStorage
-        let wallet = parseInt(localStorage.getItem('sh_wallet'));
-        if (isNaN(wallet)) {
-            wallet = 2500;
-            localStorage.setItem('sh_wallet', 2500);
-        }
-
-        // Stan licytacji
+        let wallet = parseInt(localStorage.getItem('sh_wallet')) || 2500;
+        let creditsTaken = parseInt(localStorage.getItem('sh_credits_taken')) || 0;
         let currentLotId = null;
         let currentPrice = 100;
+        let highestBidder = "";
         let isAuctionOver = false;
-        let botTimer = null;
+
+        // Timery
+        let auctionInterval = null;
+        let botInterval = null;
+        let countdownSec = 4;
 
         // Start aplikacji
         const urlParams = new URLSearchParams(window.location.search);
         const itemParam = urlParams.get('item');
 
         if (itemParam && database[itemParam]) {
-            // Jeśli jest parametr ?item=X, odpalamy ekran licytacji dla tego przedmiotu
             currentLotId = itemParam;
             initBiddingScreen(currentLotId);
         } else {
-            // W przeciwnym razie pokazujemy Lobby
             goToLobby();
         }
 
         function updateWalletDisplay() {
-            document.getElementById('wallet-display').innerText = `PORTFEL: ${wallet}$`;
+            document.getElementById('wallet-display').innerText = `${wallet}$`;
+            const statsBar = document.getElementById('credit-stats-bar');
+            if (creditsTaken > 0) {
+                statsBar.classList.remove('hidden');
+            } else {
+                statsBar.classList.add('hidden');
+            }
+        }
+
+        function toggleCreditModal(show) {
+            const modal = document.getElementById('credit-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function takeCredit(amount, taskDescription) {
+            wallet += amount;
+            creditsTaken += 1;
+            localStorage.setItem('sh_wallet', wallet);
+            localStorage.setItem('sh_credits_taken', creditsTaken);
+            
+            updateWalletDisplay();
+            toggleCreditModal(false);
+
+            alert(`🏦 PRZYZNANO KREDYT: +${amount}$!\n\nZobowiązanie: "${taskDescription}". Musisz je zrealizować niezwłocznie po otrzymaniu przelewu! 😉`);
+
+            // Jeśli jest w trakcie licytacji, dodaj do logów
+            if (!isAuctionOver && document.getElementById('bidding-screen').classList.contains('hidden') === false) {
+                addLog(`TY bierzesz urodzinowy kredyt: +${amount}$!`, "text-yellow-400 font-bold");
+            }
         }
 
         function goToLobby() {
-            // Czyścimy parametry z adresu URL bez przeładowania strony, żeby powrót do lobby był płynny
             window.history.pushState({}, document.title, window.location.pathname);
-            
             document.getElementById('lobby-screen').classList.remove('hidden');
             document.getElementById('bidding-screen').classList.add('hidden');
             document.getElementById('won-screen').classList.add('hidden');
+            document.getElementById('lost-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.add('hidden');
             
+            clearInterval(auctionInterval);
+            clearInterval(botInterval);
+
             updateWalletDisplay();
             renderLobbyList();
         }
@@ -235,7 +390,6 @@
             for (const [id, data] of Object.entries(database)) {
                 const isWon = localStorage.getItem(`sh_won_${id}`) === 'true';
                 const paid = localStorage.getItem(`sh_paid_${id}`);
-                const isPassed = localStorage.getItem(`sh_passed_${id}`) === 'true';
 
                 let statusHTML = '';
                 let borderClass = 'border-slate-800';
@@ -243,29 +397,24 @@
 
                 if (isWon) {
                     const profit = data.realValue - parseInt(paid);
-                    const profitText = profit >= 0 ? `+${profit}$` : `${profit}$`;
                     const profitColor = profit >= 0 ? 'text-green-400' : 'text-red-400';
                     borderClass = 'border-green-500';
                     bgClass = 'bg-green-950/20';
                     statusHTML = `
-                        <div class="text-2xs text-right">
-                            <span class="text-green-500 font-bold block">WYGRANY (${paid}$)</span>
-                            <span class="${profitColor} font-bold">Zysk/Strata: ${profitText}</span>
+                        <div class="text-right">
+                            <span class="text-green-500 font-bold text-[10px] block">WYGRANY (${paid}$)</span>
+                            <span class="${profitColor} font-bold text-[10px]">Bilans: ${profit >= 0 ? '+' : ''}${profit}$</span>
                         </div>
                     `;
-                } else if (isPassed) {
-                    borderClass = 'border-red-900';
-                    bgClass = 'bg-red-950/10';
-                    statusHTML = `<span class="text-2xs text-red-500 font-bold uppercase">Spasowany</span>`;
                 } else {
-                    statusHTML = `<span class="text-2xs text-amber-500 font-bold uppercase animate-pulse">Oczekiwanie na skan...</span>`;
+                    statusHTML = `<span class="text-[10px] text-amber-500 font-black uppercase animate-pulse">Dostępny 🔓</span>`;
                 }
 
                 listContainer.innerHTML += `
-                    <div class="flex justify-between items-center p-2 rounded border ${borderClass} ${bgClass}">
+                    <div class="flex justify-between items-center p-2.5 rounded-xl border ${borderClass} ${bgClass}">
                         <div class="text-xs">
                             <p class="font-bold text-slate-200">${data.title}</p>
-                            <p class="text-3xs text-slate-500">${data.isFake ? "Potencjalne ryzyko" : "Skarb kolekcjonerski"}</p>
+                            <p class="text-[10px] text-slate-500">${data.isFake ? "Wysokie ryzyko wtopy" : "Skarb kolekcjonerski"}</p>
                         </div>
                         ${statusHTML}
                     </div>
@@ -274,94 +423,210 @@
         }
 
         function initBiddingScreen(id) {
-            // Sprawdzamy czy przedmiot nie był już licytowany
-            if (localStorage.getItem(`sh_won_${id}`) === 'true' || localStorage.getItem(`sh_passed_${id}`) === 'true') {
-                alert("Ten schowek został już rozliczony! Wybierz inny.");
+            if (localStorage.getItem(`sh_won_${id}`) === 'true') {
+                alert("Ten schowek został już przez Ciebie wygrany!");
                 goToLobby();
                 return;
             }
 
             document.getElementById('lobby-screen').classList.add('hidden');
             document.getElementById('bidding-screen').classList.remove('hidden');
+            document.getElementById('won-screen').classList.add('hidden');
+            document.getElementById('lost-screen').classList.add('hidden');
+            
+            // Pokaż przygotowanie do startu, ukryj licytację aktywną
+            document.getElementById('bidding-intro-zone').classList.remove('hidden');
+            document.getElementById('bidding-active-zone').classList.add('hidden');
+            
+            document.getElementById('auction-timer-badge').innerText = "Oczekiwanie";
+            document.getElementById('auction-timer-badge').className = "bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider";
+
             updateWalletDisplay();
 
             const lot = database[id];
             document.getElementById('lot-title').innerText = lot.title;
-            document.getElementById('lot-preview').innerText = `"${lot.preview}"`;
+            document.getElementById('lot-preview').innerText = lot.preview;
             
-            // Inicjalizacja stawek
+            // Konfiguracja startowa
             currentPrice = 100;
+            highestBidder = "Licytator";
             isAuctionOver = false;
-            document.getElementById('current-price').innerText = `${currentPrice} $`;
-            document.getElementById('current-competitor').innerText = "Rozpocznij licytację podbijając stawkę!";
-            document.getElementById('bid-history').innerText = "Czekam na Twój ruch...";
-            
-            document.getElementById('bid-btn').disabled = false;
-            document.getElementById('pass-btn').disabled = false;
+            countdownSec = 4;
         }
 
-        // Mechanika Licytacji
+        // Startowanie właściwej walki po przeczytaniu opisu
+        function startBidding() {
+            document.getElementById('bidding-intro-zone').classList.add('hidden');
+            document.getElementById('bidding-active-zone').classList.remove('hidden');
+            
+            document.getElementById('auction-timer-badge').innerText = "Na żywo";
+            document.getElementById('auction-timer-badge').className = "bg-red-500/20 text-red-400 border border-red-500/30 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider animate-pulse";
+
+            document.getElementById('current-price').innerText = `${currentPrice} $`;
+            document.getElementById('current-competitor').innerText = "Zaczynamy od 100$!";
+            document.getElementById('current-competitor').className = "text-xs font-bold text-slate-300 py-1 px-3 rounded-full bg-slate-900 inline-block";
+            document.getElementById('hammer-countdown').innerText = "Czekam na oferty...";
+            
+            const logContainer = document.getElementById('auction-log');
+            logContainer.innerHTML = `<div class="text-amber-500 font-bold">--- ROZPOCZĘTO AUKCJĘ ---</div>`;
+
+            document.getElementById('bid-btn').disabled = false;
+            document.getElementById('pass-btn').disabled = false;
+
+            startAuctionTimers();
+        }
+
+        function startAuctionTimers() {
+            clearInterval(auctionInterval);
+            clearInterval(botInterval);
+
+            // ZEGAR MŁOTKA
+            auctionInterval = setInterval(() => {
+                if (isAuctionOver) return;
+
+                countdownSec--;
+
+                if (countdownSec === 3) {
+                    document.getElementById('hammer-countdown').innerText = "Po raz pierwszy...";
+                    document.getElementById('hammer-countdown').className = "text-lg font-black text-amber-500 animate-pulse h-8 flex items-center justify-center uppercase";
+                    addLog(`Licytator: ${currentPrice}$ po raz pierwszy!`, "text-amber-500 font-bold");
+                } else if (countdownSec === 2) {
+                    document.getElementById('hammer-countdown').innerText = "Po raz drugi...";
+                    document.getElementById('hammer-countdown').className = "text-lg font-black text-orange-500 animate-pulse h-8 flex items-center justify-center uppercase";
+                    addLog(`Licytator: ${currentPrice}$ po raz drugi!! Ostatnia szansa!`, "text-orange-500 font-bold");
+                } else if (countdownSec === 1) {
+                    document.getElementById('hammer-countdown').innerText = "PO RAZ TRZECI!!!";
+                    document.getElementById('hammer-countdown').className = "text-xl font-black text-red-500 animate-bounce h-8 flex items-center justify-center uppercase";
+                    addLog(`Licytator: Ktoś da więcej niż ${currentPrice}$?!`, "text-red-500 font-bold");
+                } else if (countdownSec <= 0) {
+                    clearInterval(auctionInterval);
+                    clearInterval(botInterval);
+                    finishAuction();
+                }
+            }, 1200);
+
+            // AI BOTÓW
+            botInterval = setInterval(() => {
+                if (isAuctionOver) return;
+
+                const lot = database[currentLotId];
+                const randomBot = bots[Math.floor(Math.random() * bots.length)];
+                
+                let maxBudget = lot.isFake ? 220 : (lot.realValue * randomBot.riskFactor);
+                
+                if (randomBot.biasLot === currentLotId) {
+                    maxBudget += 250; 
+                }
+
+                const isUnderMaxBudget = currentPrice < maxBudget;
+                const isNotAlreadyHighestBidder = highestBidder !== randomBot.name;
+                const botDecisionFactor = Math.random() > 0.4;
+
+                if (isUnderMaxBudget && isNotAlreadyHighestBidder && botDecisionFactor) {
+                    botPlaceBid(randomBot.name);
+                }
+            }, 750);
+        }
+
+        function botPlaceBid(botName) {
+            currentPrice += 50;
+            highestBidder = botName;
+            countdownSec = 4;
+
+            triggerVisualShake();
+            playAudio('cash-sound', 0.2);
+
+            document.getElementById('current-price').innerText = `${currentPrice} $`;
+            
+            const competitorEl = document.getElementById('current-competitor');
+            competitorEl.innerText = `Licytuje: ${botName}`;
+            competitorEl.className = "text-xs font-bold text-red-400 py-1 px-3 rounded-full bg-red-950 inline-block border border-red-800/30";
+            
+            document.getElementById('hammer-countdown').innerText = "Walka trwa...";
+            document.getElementById('hammer-countdown').className = "text-lg font-black text-slate-500 h-8 flex items-center justify-center uppercase";
+
+            addLog(`${botName} przebija do ${currentPrice}$!`, "text-red-400");
+        }
+
         function placeBid() {
             if (isAuctionOver) return;
 
             if (wallet < currentPrice + 50) {
-                alert("Brak środków w portfelu na podbicie o 50$! Musisz spasować!");
+                alert("Nie masz tyle gotówki! Weź SZYBKI KREDYT u chłopaka u góry ekranu 🏦!");
                 return;
             }
 
-            // Ruch gracza
+            if (highestBidder === "TY") {
+                addLog("Już masz najwyższą ofertę!", "text-slate-500");
+                return;
+            }
+
             currentPrice += 50;
+            highestBidder = "TY";
+            countdownSec = 4;
+
+            triggerVisualShake();
+            playAudio('cash-sound', 0.5);
+
             document.getElementById('current-price').innerText = `${currentPrice} $`;
-            document.getElementById('current-competitor').innerText = "Licytujesz: TY";
-            document.getElementById('bid-history').innerText = "Podbiłaś stawkę o 50$!";
-            playAudio('cash-sound', 0.4);
+            
+            const competitorEl = document.getElementById('current-competitor');
+            competitorEl.innerText = `Licytuje: TY`;
+            competitorEl.className = "text-xs font-bold text-green-400 py-1 px-3 rounded-full bg-green-950 inline-block border border-green-800/30";
 
-            // Blokujemy przyciski na chwilę ruchu bota
-            document.getElementById('bid-btn').disabled = true;
+            document.getElementById('hammer-countdown').innerText = "Przebite!";
+            document.getElementById('hammer-countdown').className = "text-lg font-black text-green-500 h-8 flex items-center justify-center uppercase";
 
-            // Ruch bota (losowe opóźnienie)
-            const lot = database[currentLotId];
-            const maxBotWillPay = lot.isFake ? 150 : (lot.realValue + 100); // boty nie chcą przepłacać za oczywiste wtopy
-
-            clearTimeout(botTimer);
-            botTimer = setTimeout(() => {
-                if (currentPrice < maxBotWillPay && Math.random() > 0.3) {
-                    const randomBot = bots[Math.floor(Math.random() * bots.length)];
-                    currentPrice += 50;
-                    document.getElementById('current-price').innerText = `${currentPrice} $`;
-                    document.getElementById('current-competitor').innerText = `Licytuje: ${randomBot}`;
-                    document.getElementById('bid-history').innerText = `${randomBot} podbija do ${currentPrice}$!`;
-                    document.getElementById('bid-btn').disabled = false;
-                } else {
-                    // Boty pasują - Gracz wygrywa!
-                    winAuction();
-                }
-            }, 800 + Math.random() * 600);
+            addLog(`TY podbijasz stawkę do ${currentPrice}$!`, "text-green-400 font-bold");
         }
 
         function passBid() {
             if (isAuctionOver) return;
             
-            localStorage.setItem(`sh_passed_${currentLotId}`, 'true');
-            alert("Spasowałaś! Ten schowek kupił Chciwy Tygril. Skanuj następne pudełko!");
-            goToLobby();
-        }
-
-        function winAuction() {
+            clearInterval(auctionInterval);
+            clearInterval(botInterval);
+            
+            // Przeniesienie na ekran przegranej
             isAuctionOver = true;
-            wallet -= currentPrice;
-            localStorage.setItem('sh_wallet', wallet);
-            localStorage.setItem(`sh_won_${currentLotId}`, 'true');
-            localStorage.setItem(`sh_paid_${currentLotId}`, currentPrice);
-
-            document.getElementById('bidding-screen').classList.add('hidden');
-            document.getElementById('won-screen').classList.remove('hidden');
-            document.getElementById('final-price').innerText = currentPrice;
-            playAudio('cash-sound', 1);
-            updateWalletDisplay();
+            showLostScreen();
         }
 
-        // Faza Wyceny
+        function finishAuction() {
+            isAuctionOver = true;
+
+            if (highestBidder === "TY") {
+                // Wygrana gracza
+                wallet -= currentPrice;
+                localStorage.setItem('sh_wallet', wallet);
+                localStorage.setItem(`sh_won_${currentLotId}`, 'true');
+                localStorage.setItem(`sh_paid_${currentLotId}`, currentPrice);
+
+                document.getElementById('bidding-screen').classList.add('hidden');
+                document.getElementById('won-screen').classList.remove('hidden');
+                document.getElementById('final-price').innerText = currentPrice;
+                playAudio('cash-sound', 1.0);
+                updateWalletDisplay();
+            } else {
+                // Wygrana bota -> Przegrana gracza
+                showLostScreen();
+            }
+        }
+
+        function showLostScreen() {
+            document.getElementById('bidding-screen').classList.add('hidden');
+            document.getElementById('lost-screen').classList.remove('hidden');
+            
+            document.getElementById('lost-winner-name').innerText = highestBidder === "Licytator" ? "Henryk" : highestBidder;
+            document.getElementById('lost-final-price').innerText = currentPrice;
+            playAudio('lose-sound', 0.8);
+        }
+
+        // Restart aukcji - Ponowne załadowanie tego samego schowka
+        function retryAuction() {
+            document.getElementById('lost-screen').classList.add('hidden');
+            initBiddingScreen(currentLotId);
+        }
+
         function showAppraisal() {
             document.getElementById('won-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
@@ -369,30 +634,44 @@
             const lot = database[currentLotId];
             document.getElementById('result-title').innerText = lot.title;
             document.getElementById('result-expert').innerText = `Ekspert: ${lot.expert}`;
-            document.getElementById('result-desc').innerText = `"${lot.desc}"`;
+            document.getElementById('result-desc').innerText = lot.desc;
             
             const profitLoss = lot.realValue - currentPrice;
             const profitBox = document.getElementById('profit-loss-box');
             const profitValue = document.getElementById('profit-loss-value');
 
             if (lot.isFake) {
-                document.getElementById('result-value').innerText = `${lot.realValue}$ (KOMPLETNE ŚMIECI)`;
-                profitBox.className = "p-3 rounded text-sm font-bold bg-red-950/80 text-red-400 border border-red-700";
-                profitValue.innerText = `${profitLoss}$ (POTĘŻNA WTOPA!)`;
+                document.getElementById('result-value').innerText = `${lot.realValue}$ (KOMPLETNY ZŁOM)`;
+                profitBox.className = "p-3.5 rounded-xl text-sm font-black uppercase tracking-wider bg-red-950/80 text-red-400 border border-red-700/50 shadow-inner";
+                profitValue.innerText = `${profitLoss}$ (WTOPA!)`;
                 playAudio('lose-sound', 0.8);
             } else {
-                document.getElementById('result-value').innerText = `${lot.realValue}$ (WARTOŚĆ RZECZYWISTA)`;
-                profitBox.className = "p-3 rounded text-sm font-bold bg-green-950/80 text-green-400 border border-green-700";
+                document.getElementById('result-value').innerText = `${lot.realValue}$ (WARTOŚĆ KOLEKCJONERSKA)`;
+                profitBox.className = "p-3.5 rounded-xl text-sm font-black uppercase tracking-wider bg-green-950/80 text-green-400 border border-green-700/50 shadow-inner";
                 profitValue.innerText = `+${profitLoss}$ (ZYSK!)`;
                 playAudio('cash-sound', 0.8);
             }
         }
 
+        function addLog(text, color = "text-slate-400") {
+            const logContainer = document.getElementById('auction-log');
+            logContainer.innerHTML += `<div class="${color}">${text}</div>`;
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function triggerVisualShake() {
+            const board = document.getElementById('auction-board');
+            if (board) {
+                board.classList.add('bid-active');
+                setTimeout(() => board.classList.remove('bid-active'), 150);
+            }
+        }
+
         function resetGame() {
-            if (confirm("Czy na pewno chcesz zresetować stan gry i portfel do 2500$? Wszystkie wygrane zostaną usunięte.")) {
+            if (confirm("Czy chcesz zresetować całą grę, wyczyścić pamięć i przywrócić startowe 2500$?")) {
                 localStorage.clear();
                 wallet = 2500;
-                localStorage.setItem('sh_wallet', 2500);
+                creditsTaken = 0;
                 goToLobby();
             }
         }
